@@ -1,8 +1,12 @@
 # Compatibility fork changelog
 
-## 0.40.32-compat.1 — local release candidate
+## 0.40.32-compat.1 — prerelease
 
 Based on upstream **0.40.31**, not an official 0.40.32 release.
+
+### Install with BRAT
+
+With BRAT >= 1.1.0, add `Alejandro-Rodriguez-Santos/obsidian-pdf-plus-compat` and select `0.40.32-compat.1` to pin this candidate. Modern BRAT also includes prereleases when selecting latest. This fork keeps the **`pdf-plus` ID and replaces the original plugin**; do not install/track both or update the original over this fork. Back up settings and test in a disposable vault first. Hover Editor integration remains opt-in via **Prefer Hover Editor for auto-focus and auto-paste**.
 
 ### External patch
 

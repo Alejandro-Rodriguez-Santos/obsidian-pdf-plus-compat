@@ -2,9 +2,9 @@
 
 ## Estado y autorización
 
-Preparación local, sin publicación. Falta confirmar propietario, nombre del repositorio y visibilidad. Cuenta GitHub detectada: `Alejandro-Rodriguez-Santos`; esto no autoriza a crear un repositorio público ni privado por inferencia.
+El usuario autorizó explícitamente crear el repositorio **público** `Alejandro-Rodriguez-Santos/obsidian-pdf-plus-compat` y publicar **0.40.32-compat.1 como prerelease** para BRAT. No se autorizaron modificaciones de la bóveda activa ni de la configuración global.
 
-Propuesta pendiente: `Alejandro-Rodriguez-Santos/obsidian-pdf-plus-compat`, público si se desea instalar por BRAT sin gestionar credenciales. Un repositorio privado necesita acceso de lectura configurado en BRAT; no incluir tokens en archivos ni copiar credenciales personales entre equipos.
+Repositorio: https://github.com/Alejandro-Rodriguez-Santos/obsidian-pdf-plus-compat (fork nativo de GitHub). Release: https://github.com/Alejandro-Rodriguez-Santos/obsidian-pdf-plus-compat/releases/tag/0.40.32-compat.1. Al ser público, no necesita credenciales para instalar por BRAT, salvo los límites normales de peticiones de GitHub. Nunca incluir tokens en archivos ni copiar credenciales personales entre equipos.
 
 ## Versionado y comprobaciones
 
