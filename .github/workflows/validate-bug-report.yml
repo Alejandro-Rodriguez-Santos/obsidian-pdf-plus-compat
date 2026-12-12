@@ -7,7 +7,7 @@ on:
 
 jobs:
   validate-debug-info:
-    if: contains(github.event.issue.labels.*.name, 'bug') # Only run for issues labeled "bug"
+    if: github.repository == 'RyotaUshio/obsidian-pdf-plus' && contains(github.event.issue.labels.*.name, 'bug')
     runs-on: ubuntu-latest
 
     steps:

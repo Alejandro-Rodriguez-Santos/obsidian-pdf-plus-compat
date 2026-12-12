@@ -1,0 +1,26 @@
+name: Compatibility regression tests and build
+
+on:
+  push:
+    branches:
+      - '**'
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+      - run: npx --yes pnpm@10.11.0 install --frozen-lockfile
+      - run: npx --yes pnpm@10.11.0 package:release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: brat-assets
+          path: .release/*/*
+          include-hidden-files: true

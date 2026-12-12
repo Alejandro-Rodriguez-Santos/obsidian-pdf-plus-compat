@@ -1,3 +1,46 @@
+# PDF++ — fork de compatibilidad (no oficial)
+
+Basado en PDF++ **0.40.31** de Ryota Ushio. Candidato **0.40.32-compat.1** para BRAT; ese número no corresponde a una versión oficial de PDF++.
+
+## Qué cambia
+
+- **Parche externo:** [PR #572 de mintmilk](https://github.com/RyotaUshio/obsidian-pdf-plus/pull/572), todavía sin fusionar al incorporarlo, corrige el panel de ajustes en Obsidian 1.13+ y Page preview desactivado.
+- **Cambios del fork:** apertura de Hover Editor mediante `spawnPopover`, esperando a que la nota esté cargada y la ventana mostrada; errores explícitos y espera limitada.
+- **Opción nueva y desactivada por defecto:** **Prefer Hover Editor for auto-focus and auto-paste**, para usar una ventana flotante aunque la nota esté abierta en una pestaña normal. Sin activarla se conserva la selección de pestañas original.
+- No se cambia Hover Editor, el cierre al perder foco ni el comportamiento al salir el ratón.
+
+Detalle y atribución: [CHANGELOG.md](CHANGELOG.md) y [FORK-NOTICE.md](FORK-NOTICE.md). Se conserva la [licencia MIT](LICENSE).
+
+## Instalar con BRAT
+
+**Todavía no hay repositorio/release publicado por esta preparación local.** Tras confirmar y publicar, usar la ruta `propietario/repositorio` del fork, no la del proyecto original.
+
+1. Hacer una copia de seguridad de la configuración de PDF++ y usar primero una bóveda de pruebas, sin documentos privados.
+2. Desactivar PDF++ antes de reemplazarlo. Este fork mantiene el ID **`pdf-plus`**: BRAT reemplazará los archivos del original en su misma carpeta; **no son dos plugins independientes**. BRAT no copia ajustes de una bóveda a otra.
+3. En **BRAT >= 1.1.0**, elegir **Add a beta plugin**, introducir el repositorio confirmado y seleccionar `0.40.32-compat.1` (versión fijada) o la última release. Una release en borrador no es instalable por usuarios normales: primero debe publicarse como prerelease.
+4. Activar **PDF++ (Compatibility fork)**. No registrar simultáneamente el original y el fork en BRAT, ni aceptar actualizaciones comunitarias del original mientras se quiera conservar el fork: comparten ID y esas actualizaciones pueden sobrescribirlo.
+
+Para el flujo de selección PDF y nota flotante: activar auto-copy y auto-paste, elegir una nota destino, activar **Open target markdown file if not opened**, seleccionar **Hover Editor** y activar **Prefer Hover Editor for auto-focus and auto-paste**. Instalar y activar Hover Editor por separado; su API se contrastó con el código de **0.11.31**. Activar edición al abrir y foco tras pegar si se desea escribir en esa ventana. Una ventana nueva conserva la semántica upstream de pegado al final; la posición del cursor se respeta al reutilizar un editor existente.
+
+**Volver al original:** quitar el seguimiento del fork en BRAT, desactivar el plugin y reinstalar la versión upstream elegida. No borrar `data.json`; conservar la copia de seguridad por si se necesitan restaurar los ajustes. El ajuste nuevo queda inerte en upstream. No se modifican notas ni PDFs durante la instalación del plugin.
+
+## Compilar y comprobar
+
+Recomendado Node.js 22; dependencias fijadas por `pnpm-lock.yaml`, pnpm 10.11.0:
+
+```sh
+npx --yes pnpm@10.11.0 install --frozen-lockfile
+npx --yes pnpm@10.11.0 package:release
+```
+
+Genera únicamente archivos locales bajo `.release/0.40.32-compat.1/`: `main.js`, `manifest.json`, `styles.css`, avisos de licencia y `SHA256SUMS`. No instala el plugin ni publica nada.
+
+Las pruebas son de regresión con APIs de Obsidian simuladas, no una validación de interfaz. No se ha completado la prueba manual integral en Obsidian 1.15.1. Procedimiento de publicación y comprobación manual: [RELEASING.md](RELEASING.md). Para diferencias con upstream: `git diff 0.40.31 -- src`.
+
+## Documentación original de upstream (sin adaptar)
+
+Lo que sigue describe PDF++ original. Sus enlaces de instalación, versiones, soporte y donaciones pertenecen al proyecto de Ryota Ushio; **no instalan ni mantienen este fork**. Los problemas específicos del fork deben investigarse aquí, no enviarse automáticamente a upstream.
+
 <h1 align="center">Obsidian PDF++</h1>
 <p align="center">
 <img src="https://img.shields.io/badge/dynamic/json?logo=obsidian&color=%238a5cf5&label=downloads&query=%24%5B%22pdf-plus%22%5D.downloads&url=https%3A%2F%2Fraw.githubusercontent.com%2Fobsidianmd%2Fobsidian-releases%2Fmaster%2Fcommunity-plugin-stats.json" alt="Obsidian Downloads">

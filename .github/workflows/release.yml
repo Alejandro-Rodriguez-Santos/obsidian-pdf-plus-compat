@@ -1,13 +1,18 @@
-name: Release Obsidian plugin
+name: Draft BRAT compatibility prerelease
 
 on:
   push:
     tags:
-      - "*"
+      - "*-compat.*"
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - uses: actions/checkout@v4
@@ -17,23 +22,30 @@ jobs:
         with:
           node-version: "22.x"
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: latest
+      - name: Install frozen dependencies
+        run: npx --yes pnpm@10.11.0 install --frozen-lockfile
 
-      - name: Build plugin
-        run: |
-          pnpm install
-          pnpm build
+      - name: Test, build and validate BRAT assets
+        env:
+          EXPECTED_TAG: ${{ github.ref_name }}
+        run: npx --yes pnpm@10.11.0 package:release
 
-      - name: Create release
+      - name: Create draft prerelease (manual publication required)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           tag="${GITHUB_REF#refs/tags/}"
 
           gh release create "$tag" \
+            --verify-tag \
             --title="$tag" \
+            --notes-file CHANGELOG.md \
             --draft \
-            main.js manifest.json styles.css
+            --prerelease \
+            ".release/$tag/main.js" \
+            ".release/$tag/manifest.json" \
+            ".release/$tag/styles.css" \
+            ".release/$tag/LICENSE" \
+            ".release/$tag/THIRD_PARTY_LICENSES" \
+            ".release/$tag/FORK-NOTICE.md" \
+            ".release/$tag/SHA256SUMS"

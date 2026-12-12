@@ -1,9 +1,9 @@
 {
     "id": "pdf-plus",
-    "name": "PDF++",
-    "version": "0.40.31",
+    "name": "PDF++ (Compatibility fork)",
+    "version": "0.40.32-compat.1",
     "minAppVersion": "1.5.8",
-    "description": "The most Obsidian-native PDF annotation tool ever.",
+    "description": "Unofficial PDF++ compatibility fork: Obsidian 1.13+ settings and Hover Editor integration.",
     "author": "Ryota Ushio",
     "authorUrl": "https://github.com/RyotaUshio",
     "fundingUrl": {
