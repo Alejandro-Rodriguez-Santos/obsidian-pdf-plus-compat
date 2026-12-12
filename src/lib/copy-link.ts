@@ -694,14 +694,30 @@ export class copyLinkLib extends PDFPlusLibSubmodule {
      */
     async prepareMarkdownLeafForPaste(file: TFile) {
         let leaf = this.lib.workspace.getExistingLeafForMarkdownFile(file);
+        if (this.settings.preferHoverEditorForAutoPaste
+            && this.settings.openAutoFocusTargetIfNotOpened
+            && this.settings.howToOpenAutoFocusTargetIfNotOpened === 'hover-editor') {
+            // Opt-in: reuse a matching floating editor, not an ordinary tab.
+            leaf = null;
+            this.lib.workspace.hoverEditor.iterateHoverEditorLeaves((hoverLeaf) => {
+                if (!leaf && this.lib.workspace.getFilePathFromView(hoverLeaf.view) === file.path) {
+                    leaf = hoverLeaf;
+                }
+            });
+        }
         const isExistingLeaf = !!leaf;
 
         if (!leaf && this.settings.openAutoFocusTargetIfNotOpened) {
             const paneType = this.settings.howToOpenAutoFocusTargetIfNotOpened;
 
             if (paneType === 'hover-editor') {
-                const hoverLeaf = await this.lib.workspace.hoverEditor.createNewHoverEditorLeaf({ hoverPopover: null }, null, file.path, '');
-                if (hoverLeaf) leaf = hoverLeaf;
+                try {
+                    const hoverLeaf = await this.lib.workspace.hoverEditor.createNewHoverEditorLeaf({ hoverPopover: null }, null, file.path, '');
+                    if (hoverLeaf) leaf = hoverLeaf;
+                } catch (error) {
+                    new Notice(error instanceof Error ? error.message : 'PDF++: Could not open Hover Editor');
+                    throw error;
+                }
             } else {
                 leaf = this.lib.workspace.getLeaf(paneType);
                 await leaf.openFile(file, { active: false });

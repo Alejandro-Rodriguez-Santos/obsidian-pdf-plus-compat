@@ -519,19 +519,11 @@ export class WorkspaceLib extends PDFPlusLibSubmodule {
 }
 
 
-/**
- * We could have use Hover Editor's internal APIs such as `spawnPopover` and `activePopovers`,
- * but it's better to use the public APIs if possible.
- */
+/** Hover Editor integration. Its internal spawn API is checked before use. */
 class HoverEditorLib extends PDFPlusLibSubmodule {
 
     get hoverEditorPlugin() {
         return this.app.plugins.plugins['obsidian-hover-editor'] ?? null;
-    }
-
-    get waitTime() {
-        // @ts-ignore
-        return this.hoverEditorPlugin?.settings.triggerDelay;
     }
 
     isHoverEditorLeaf(leaf: WorkspaceLeaf): boolean {
@@ -539,23 +531,39 @@ class HoverEditorLib extends PDFPlusLibSubmodule {
     }
 
     async createNewHoverEditorLeaf(hoverParent: HoverParent, targetEl: HTMLElement | null, linktext: string, sourcePath: string, state?: any): Promise<WorkspaceLeaf | null> {
-        if (!this.hoverEditorPlugin) return null;
+        const plugin = this.hoverEditorPlugin;
+        if (!plugin) throw new Error('PDF++: Hover Editor is not enabled');
+        if (typeof plugin.spawnPopover !== 'function') {
+            throw new Error('PDF++: Hover Editor spawnPopover API is unavailable');
+        }
 
-        return new Promise<WorkspaceLeaf | null>((resolve) => {
-            const eventRef = this.app.workspace.on('active-leaf-change', (leaf) => {
-                if (leaf && this.isHoverEditorLeaf(leaf)) {
-                    this.app.workspace.offref(eventRef);
-                    resolve(leaf);
-                }
-            });
-
-            this.app.workspace.trigger('link-hover', hoverParent, targetEl, linktext, sourcePath, state);
-
-            window.setTimeout(() => {
-                this.app.workspace.offref(eventRef);
-                resolve(null);
-            }, (this.waitTime ?? 300) + 300);
+        // The old link-hover event is no longer handled. Also, spawning returns
+        // before the popover is attached: do not focus/paste until onShow fires.
+        let shown!: () => void;
+        const visible = new Promise<void>((resolve) => { shown = resolve; });
+        let failed = false;
+        const leaf = plugin.spawnPopover(targetEl ?? undefined, () => {
+            if (failed) this.getHoverEditorForLeaf(leaf)?.hide();
+            shown();
         });
+        let timer: number | undefined;
+        try {
+            await Promise.race([
+                Promise.all([leaf.openLinkText(linktext, sourcePath, { ...state, active: false }), visible]),
+                new Promise<never>((_, reject) => {
+                    timer = window.setTimeout(() => reject(new Error('PDF++: Hover Editor did not become ready within 5 seconds')), 5000);
+                })
+            ]);
+            return leaf;
+        } catch (error) {
+            failed = true;
+            const popover = this.getHoverEditorForLeaf(leaf);
+            if (popover) popover.hide();
+            else leaf.detach();
+            throw error;
+        } finally {
+            window.clearTimeout(timer);
+        }
     }
 
     iterateHoverEditorLeaves(callback: (leaf: WorkspaceLeaf) => any): void {

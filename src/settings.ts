@@ -214,6 +214,7 @@ export interface PDFPlusSettings {
 	autoPasteTarget: AutoFocusTarget;
 	openAutoFocusTargetIfNotOpened: boolean;
 	howToOpenAutoFocusTargetIfNotOpened: ExtendedPaneType | 'hover-editor';
+	preferHoverEditorForAutoPaste: boolean;
 	closeHoverEditorWhenLostFocus: boolean;
 	closeSidebarWhenLostFocus: boolean;
 	openAutoFocusTargetInEditingView: boolean;
@@ -501,6 +502,7 @@ export const DEFAULT_SETTINGS: PDFPlusSettings = {
 	autoPasteTarget: 'last-active-and-open-then-last-paste',
 	openAutoFocusTargetIfNotOpened: true,
 	howToOpenAutoFocusTargetIfNotOpened: 'right',
+	preferHoverEditorForAutoPaste: false,
 	closeHoverEditorWhenLostFocus: true,
 	closeSidebarWhenLostFocus: false,
 	openAutoFocusTargetInEditingView: true,
@@ -2413,6 +2415,12 @@ export class PDFPlusSettingTab extends PluginSettingTab {
 						}
 					}
 				});
+			this.showConditionally(
+				this.addToggleSetting('preferHoverEditorForAutoPaste')
+					.setName('Prefer Hover Editor for auto-focus and auto-paste')
+					.setDesc('Open or reuse a floating editor even when the target note is already open in an ordinary tab. Disabled by default to preserve upstream behavior.'),
+				() => this.plugin.settings.howToOpenAutoFocusTargetIfNotOpened === 'hover-editor'
+			);
 			this.showConditionally(
 				this.addToggleSetting('closeHoverEditorWhenLostFocus')
 					.setName('Close Hover Editor when it loses focus')
